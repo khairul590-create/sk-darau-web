@@ -15,7 +15,7 @@ Panduan ringkas untuk cikgu/staf urus website sekolah. **Tak perlu tahu coding.*
 
 ---
 
-## 2. Panel ada 4 bahagian (tab)
+## 2. Bahagian utama panel (tab)
 
 ### 📢 Makluman
 Pengumuman yang papar di website (bahagian "Makluman Terkini").
@@ -30,6 +30,16 @@ Gambar aktiviti sekolah (bahagian "Galeri Sekolah").
 - **Muat naik gambar** (JPG/PNG) — atau biar kosong guna emoji
 - Klik **Tambah ke Galeri**
 - Nak buang: klik **Padam**
+
+### 👥 Warga — gambar di hero laman utama
+Bahagian paling atas laman utama (hero) memaparkan **Guru Besar** di tengah dan **Penolong Kanan** di kiri/kanan, bertukar sendiri setiap 2.6 saat (boleh leret kiri/kanan di telefon).
+- Di tab **Warga**, tambah warga dengan **Kategori** = *Guru Besar* atau *Penolong Kanan*
+- **Jawatan** menentukan warna & label tab: *PK Pentadbiran* (kuning), *PK HEM* (merah), *PK Kokurikulum* (hijau), *PK Pendidikan Khas* (biru langit)
+- **Gambar paling cantik**: PNG **berlatar telus** (buang latar dahulu dengan remove.bg atau Canva) → dipapar sebagai "potongan" dengan garis putih
+- Foto JPG biasa juga boleh → dipapar dalam bingkai bulat-segi
+- Belum ada gambar? Logo sekolah dipapar sebagai ganti — tukar bila-bila masa
+- Langit di slaid Guru Besar bertukar sendiri ikut waktu di Sabah (pagi → malam)
+- Kad **Kejayaan** (tab Kejayaan) & **Acara** (tarikh akan datang dikira detik) juga dipapar di laman utama
 
 ### ✉️ Mesej
 Mesej dari orang ramai (borang "Hubungi Kami" di website).

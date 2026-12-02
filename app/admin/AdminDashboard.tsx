@@ -51,8 +51,11 @@ const GRADIENTS = [
 // Resize/compress an image in the browser before upload so staff can snap &
 // upload phone photos without worrying about size. Falls back to the original
 // file if anything goes wrong (e.g. unsupported format).
-async function compressImage(file: File, maxW = 1600, quality = 0.82): Promise<Blob> {
+// keepAlpha: PNG/WebP berlatar telus kekal PNG (latar tidak bertukar putih) —
+// digunakan untuk gambar warga supaya hero laman utama nampak "potongan".
+async function compressImage(file: File, maxW = 1600, quality = 0.82, keepAlpha = false): Promise<Blob> {
   if (!file.type.startsWith("image/")) return file;
+  const asPng = keepAlpha && /image\/(png|webp)/.test(file.type);
   try {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, maxW / bitmap.width);
@@ -65,7 +68,7 @@ async function compressImage(file: File, maxW = 1600, quality = 0.82): Promise<B
     if (!ctx) return file;
     ctx.drawImage(bitmap, 0, 0, w, h);
     const blob: Blob | null = await new Promise((res) =>
-      canvas.toBlob((b) => res(b), "image/jpeg", quality)
+      asPng ? canvas.toBlob((b) => res(b), "image/png") : canvas.toBlob((b) => res(b), "image/jpeg", quality)
     );
     return blob ?? file;
   } catch {
@@ -994,9 +997,11 @@ function WargaTab({ sb, staff, reload, flash }: {
         ? (staff.find((s) => s.id === editId)?.image_url ?? null)
         : null;
       if (file) {
-        const compressed = await compressImage(file);
-        const path = `${Date.now()}-${Math.round(Math.random() * 1e6)}.jpg`;
-        const up = await sb.storage.from("staff").upload(path, compressed, { upsert: false, contentType: "image/jpeg" });
+        // PNG berlatar telus dikekalkan (untuk hero laman utama); lain → JPEG.
+        const compressed = await compressImage(file, 1200, 0.82, true);
+        const isPng = compressed.type === "image/png";
+        const path = `${Date.now()}-${Math.round(Math.random() * 1e6)}.${isPng ? "png" : "jpg"}`;
+        const up = await sb.storage.from("staff").upload(path, compressed, { upsert: false, contentType: isPng ? "image/png" : "image/jpeg" });
         if (up.error) { flash("Gagal muat naik gambar."); setBusy(false); return; }
         image_url = sb.storage.from("staff").getPublicUrl(path).data.publicUrl;
       }
@@ -1054,7 +1059,7 @@ function WargaTab({ sb, staff, reload, flash }: {
     <>
       <div className="admin-card">
         <h2>{editId ? "Edit Warga" : "Tambah Warga"}</h2>
-        <div className="muted-note" style={{ marginBottom: 12 }}>Dipapar di halaman <strong>/guru</strong>, dikumpul ikut kategori. Gambar pilihan — jika tiada, huruf awalan nama digunakan.</div>
+        <div className="muted-note" style={{ marginBottom: 12 }}>Dipapar di halaman <strong>/guru</strong>, dikumpul ikut kategori. Gambar pilihan — jika tiada, huruf awalan nama digunakan.<br />Guru Besar &amp; Penolong Kanan juga dipapar di <strong>hero laman utama</strong> (tab ikut jawatan: Pentadbiran, HEM, Kokurikulum, Pendidikan Khas). Untuk kesan &ldquo;potongan&rdquo; paling cantik, muat naik <strong>PNG berlatar telus</strong> (buang latar dahulu, cth. dengan remove.bg atau Canva). Foto JPG biasa dipapar dalam bingkai.</div>
         <div className="field">
           <label>Nama Penuh</label>
           <input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="cth: Tn. Hj. Ahmad bin Ismail" />
@@ -1077,7 +1082,7 @@ function WargaTab({ sb, staff, reload, flash }: {
         </div>
         <div className="admin-row">
           <div className="field">
-            <label>Gambar (pilihan — JPG/PNG)</label>
+            <label>Gambar (pilihan — JPG/PNG; PNG telus untuk hero)</label>
             <input id="warga-file-input" type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           </div>
           <div className="field">
